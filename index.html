@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السوق الإلكتروني الليبي</title>
+<style>
+body{font-family:Arial;background:#f2f4f5;margin:0;color:#222}
+header{background:#087b55;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+main{max-width:850px;margin:auto;padding:15px}
+input,textarea,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;box-sizing:border-box}
+button{background:#087b55;color:white;padding:12px 20px;border:0;border-radius:7px;font-size:16px}
+.card{background:white;padding:15px;margin:12px 0;border-radius:10px}
+h2{color:#087b55}
+footer{text-align:center;background:#087b55;color:white;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>السوق الإلكتروني الليبي 🇱🇾</h1>
+<p>بيع وشراء في جميع أنحاء ليبيا</p>
+</header>
+<main>
+<input id="search" placeholder="ابحث عن سلعة..." oninput="displayAds()">
+<h2>الإعلانات</h2>
+<div id="ads"></div>
+<div class="card">
+<h2>أضف إعلانك مجاناً</h2>
+<input id="name" placeholder="اسم السلعة">
+<input id="price" placeholder="السعر بالدينار الليبي">
+<select id="city">
+<option>طرابلس</option>
+<option>بنغازي</option>
+<option>مصراتة</option>
+<option>سرت</option>
+<option>سبها</option>
+<option>الزاوية</option>
+<option>مدينة أخرى</option>
+</select>
+<textarea id="description" placeholder="وصف السلعة"></textarea>
+<input id="phone" placeholder="رقم واتساب مع مفتاح الدولة">
+<button onclick="publish()">نشر الإعلان</button>
+</div>
+</main>
+<footer>السوق الإلكتروني الليبي © 2026</footer>
+<script>
+let data=JSON.parse(localStorage.getItem("market")||"[]");
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function displayAds(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("ads").innerHTML=data.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`
+<div class="card">
+<h3>${safe(x.name)}</h3>
+<p>السعر: ${safe(x.price)} دينار ليبي</p>
+<p>المدينة: ${safe(x.city)}</p>
+<p>${safe(x.description)}</p>
+<a href="https://wa.me/${x.phone.replace(/[^0-9]/g,'')}" target="_blank">
+<button>تواصل عبر واتساب</button></a>
+</div>`).join("");
+}
+function publish(){
+let name=document.getElementById("name").value.trim();
+let price=document.getElementById("price").value.trim();
+let city=document.getElementById("city").value;
+let description=document.getElementById("description").value.trim();
+let phone=document.getElementById("phone").value.trim();
+if(!name||!price||!phone){alert("أدخل اسم السلعة والسعر ورقم واتساب");return;}
+data.unshift({name,price,city,description,phone});
+localStorage.setItem("market",JSON.stringify(data));
+displayAds();
+alert("تم نشر الإعلان على هذا الجهاز");
+}
+displayAds();
+</script>
+</body>
+</html>
